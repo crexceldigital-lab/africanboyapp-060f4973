@@ -71,6 +71,13 @@
       "when": 1794849499781,
       "tag": "0009_hide_product_cost_price",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795771423911,
+      "tag": "0010_restrict_agent_application_submissions",
+      "breakpoints": true
     }
   ]
 }
