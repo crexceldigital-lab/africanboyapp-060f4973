@@ -1,3 +1,4 @@
+import BlackFridayPromo from '@/components/BlackFridayPromo';
 import { useState, useEffect, useMemo } from 'react';
 import { Product } from '../types';
 import ProductCard from '../components/ProductCard';
@@ -232,6 +233,7 @@ export default function Shop() {
 
   return (
     <div className="pb-28 pt-24 px-4 sm:px-6 max-w-7xl mx-auto">
+      <BlackFridayPromo />
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}

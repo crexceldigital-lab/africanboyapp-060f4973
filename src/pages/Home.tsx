@@ -20,6 +20,7 @@ import spotlight8 from '@/assets/spotlight-8.png';
 import spotlight9 from '@/assets/spotlight-9.png';
 import spotlight10 from '@/assets/spotlight-10.png';
 import { PRODUCT_PUBLIC_COLUMNS } from '@/lib/productColumns';
+import BlackFridayPromo from '@/components/BlackFridayPromo';
 
 const updatesImages = [spotlight1, spotlight2, spotlight3, spotlight4, spotlight5];
 const lifestyleImages = [spotlight7, spotlight8, spotlight9, spotlight10, spotlight6];
@@ -373,6 +374,8 @@ export default function Home({ onNavigate }: HomeProps) {
 
       {/* Transition Zone into Content */}
       <div className="h-12 w-full bg-gradient-to-b from-black via-background/80 to-background -mt-4 relative z-20 pointer-events-none" />
+
+      <BlackFridayPromo />
 
       {/* Product of the Day Section */}
       {productOfTheDay && (
