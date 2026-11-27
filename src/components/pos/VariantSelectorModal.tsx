@@ -46,7 +46,7 @@ export default function VariantSelectorModal({
             />
             <div>
               <h3 className="font-black text-base italic uppercase">{product.name}</h3>
-              <p className="text-primary font-bold text-sm">{formatPrice(product.price)}</p>
+              <p className="text-primary font-bold text-sm">{formatPrice(product.on_sale && Number(product.sale_price) > 0 ? Number(product.sale_price) : product.price)}</p>
               {product.sku && (
                 <p className="text-[10px] text-muted-foreground font-mono">SKU: {product.sku}</p>
               )}

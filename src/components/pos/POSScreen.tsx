@@ -41,6 +41,10 @@ import {
 import { toast } from 'sonner';
 import { PRODUCT_PUBLIC_COLUMNS } from '@/lib/productColumns';
 
+export function posEffectivePrice(p: Product): number {
+  return p.on_sale && Number(p.sale_price) > 0 ? Number(p.sale_price) : Number(p.price);
+}
+
 interface POSScreenProps {
   staffAssignment: StoreStaff & { store?: Store };
 }
@@ -242,6 +246,7 @@ export default function POSScreen({ staffAssignment }: POSScreenProps) {
         ...cart,
         {
           ...product,
+          price: posEffectivePrice(product),
           quantity: 1,
           selectedSize: size,
           selectedColor: color,
@@ -657,7 +662,10 @@ export default function POSScreen({ staffAssignment }: POSScreenProps) {
                         )}
                         <div className="flex justify-between items-center pt-2 border-t border-foreground/5 mt-2">
                           <span className="text-primary font-black text-sm font-mono">
-                            {formatPrice(product.price)}
+                            {formatPrice(posEffectivePrice(product))}
+                            {posEffectivePrice(product) < product.price && (
+                              <span className="ml-1 text-[10px] text-muted-foreground line-through">{formatPrice(product.price)}</span>
+                            )}
                           </span>
                           <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-all shadow-sm">
                             <Plus size={16} />
