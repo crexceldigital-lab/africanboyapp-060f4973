@@ -37,6 +37,9 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+const effectivePrice = (p: Product) =>
+  p.on_sale && Number(p.sale_price) > 0 ? Number(p.sale_price) : Number(p.price);
+
 function getCartKey(productId: string, size?: string, color?: string) {
   return `${productId}-${size || ''}-${color || ''}`;
 }
@@ -61,7 +64,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
             : item
         );
       }
-      return [...prevCart, { ...product, quantity: qty, selectedSize: size, selectedColor: color }];
+      return [...prevCart, { ...product, price: effectivePrice(product), quantity: qty, selectedSize: size, selectedColor: color }];
     });
   };
 
@@ -88,7 +91,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         } else {
           next = [
             ...next,
-            { ...product, quantity: 1, selectedSize: size, selectedColor: color, comboId, comboQty: 1 } as CartItem,
+            { ...product, price: effectivePrice(product), quantity: 1, selectedSize: size, selectedColor: color, comboId, comboQty: 1 } as CartItem,
           ];
         }
       });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CreditCard, Banknote, Smartphone, Plus, Trash2, CheckCircle2, X, AlertCircle } from 'lucide-react';
 import { useCountry } from '@/context/CountryContext';
 import { toast } from 'sonner';
@@ -44,6 +44,14 @@ export default function PaymentModal({
 
   // Cash change calculator fields
   const [cashReceivedInput, setCashReceivedInput] = useState<string>(String(totalAmount));
+
+  // Always reset payment lines to the current (discounted) total when the window opens
+  useEffect(() => {
+    if (isOpen) {
+      setPayments([{ id: '1', payment_method: 'cash', amount: totalAmount, reference: '' }]);
+      setCashReceivedInput(String(totalAmount));
+    }
+  }, [isOpen, totalAmount]);
 
   if (!isOpen) return null;
 
