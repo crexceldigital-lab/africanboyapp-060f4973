@@ -115,16 +115,15 @@ export default function DashboardOverview({ onNavigateTab, staffAssignment }: Da
         .select(PRODUCT_PUBLIC_COLUMNS);
       const costMap = await fetchProductCostMap();
 
-      // 5. Fetch store availability if specific store scope selected
-      let storeAvailMap: Record<string, number> = {};
-      if (activeStoreScope !== 'all') {
-        const { data: availData } = await fromAny('product_store_availability')
-          .select('product_id, stock_quantity')
-          .eq('store_id', activeStoreScope);
-
+      // 5. Fetch real per-store stock (source of truth for inventory)
+      const storeAvailMap: Record<string, number> = {};
+      {
+        let availQuery = fromAny('product_store_availability').select('product_id, stock_quantity, store_id');
+        if (activeStoreScope !== 'all') availQuery = availQuery.eq('store_id', activeStoreScope);
+        const { data: availData } = await availQuery;
         if (availData && Array.isArray(availData)) {
           availData.forEach((a: any) => {
-            storeAvailMap[a.product_id] = Number(a.stock_quantity) || 0;
+            storeAvailMap[a.product_id] = (storeAvailMap[a.product_id] || 0) + (Number(a.stock_quantity) || 0);
           });
         }
       }
@@ -145,28 +144,12 @@ export default function DashboardOverview({ onNavigateTab, staffAssignment }: Da
       const LOW_STOCK_THRESHOLD = 5;
 
       productsList.forEach((p) => {
-        let stockQty = 0;
-
-        if (activeStoreScope !== 'all') {
-          // Store-specific inventory count
-          stockQty = storeAvailMap[p.id] !== undefined ? storeAvailMap[p.id] : 0;
-        } else {
-          // All Stores: Calculate stock from variant-level inventory if variants exist
-          if (p.stock && typeof p.stock === 'object' && Object.keys(p.stock).length > 0) {
-            const variantSum = Object.values(p.stock).reduce((sum: number, val: any) => sum + (Number(val) || 0), 0);
-            if (variantSum > 0) {
-              stockQty = variantSum;
-            } else {
-              stockQty = Number(p.stock_quantity) || 0;
-            }
-          } else {
-            stockQty = Number(p.stock_quantity) || 0;
-          }
-        }
+        const stockQty = storeAvailMap[p.id] ?? 0;
 
         // Use cost_price for inventory valuation (Do NOT use selling price as cost price if cost_price exists)
         const costPrice = costMap[p.id] ?? 0;
-        const sellingPrice = p.on_sale && p.sale_price ? Number(p.sale_price) : Number(p.price) || 0;
+        // Asset valuation uses regular retail price (MSRP), not temporary promotions
+        const sellingPrice = Number(p.price) || 0;
 
         if (stockQty > 0) {
           calcProductsInStockCount += 1;
@@ -373,7 +356,9 @@ export default function DashboardOverview({ onNavigateTab, staffAssignment }: Da
   const newPct = totalUnique > 0 ? Math.round((metrics.newCustomersCount / totalUnique) * 100) : 0;
   const returningPct = totalUnique > 0 ? 100 - newPct : 0;
 
-  const currentCurrency = activeStoreScope !== 'all'
+  // Catalogue cost and retail prices are recorded in TZS for every store
+  const currentCurrency = 'TZS';
+  const storeCurrency = activeStoreScope !== 'all'
     ? stores.find(s => s.id === activeStoreScope)?.currency_code || 'TZS'
     : 'TZS';
 
@@ -449,11 +434,11 @@ export default function DashboardOverview({ onNavigateTab, staffAssignment }: Da
           </div>
           <div className="space-y-2">
             <h3 className="text-3xl font-black italic tracking-tight font-mono text-primary">
-              {metrics.totalRevenue.toLocaleString()} <span className="text-xs font-normal">{currentCurrency}</span>
+              {metrics.totalRevenue.toLocaleString()} <span className="text-xs font-normal">{storeCurrency}</span>
             </h3>
             <div className="flex gap-2 text-[9px] font-mono font-bold">
-              <span className="px-2 py-0.5 bg-blue-500/10 text-blue-400 rounded-md">Online: {metrics.onlineRevenue.toLocaleString()} {currentCurrency}</span>
-              <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 rounded-md">POS: {metrics.inStoreRevenue.toLocaleString()} {currentCurrency}</span>
+              <span className="px-2 py-0.5 bg-blue-500/10 text-blue-400 rounded-md">Online: {metrics.onlineRevenue.toLocaleString()} {storeCurrency}</span>
+              <span className="px-2 py-0.5 bg-emerald-500/10 text-emerald-400 rounded-md">POS: {metrics.inStoreRevenue.toLocaleString()} {storeCurrency}</span>
             </div>
           </div>
         </div>
@@ -810,7 +795,7 @@ export default function DashboardOverview({ onNavigateTab, staffAssignment }: Da
                       <td className="px-4 py-4 font-mono font-bold">#{ord.id.substring(0, 8)}</td>
                       <td className="px-4 py-4 font-bold max-w-[180px] truncate">{formatProductsSummary(ord.items)}</td>
                       <td className="px-4 py-4 text-muted-foreground">{ord.customer_name || 'Guest'}</td>
-                      <td className="px-4 py-4 font-mono font-bold">{Number(ord.total_amount).toLocaleString()} {currentCurrency}</td>
+                      <td className="px-4 py-4 font-mono font-bold">{Number(ord.total_amount).toLocaleString()} {storeCurrency}</td>
                       <td className="px-4 py-4">
                         <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${getStatusBadge(ord.status)}`}>
                           {ord.status.replace('_', ' ')}
