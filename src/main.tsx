@@ -8,6 +8,14 @@ import { Toaster } from "sonner";
 
 initAnalytics();
 
+// Browsers fire this harmless notice when a layout change happens mid-resize; it is not a crash.
+window.addEventListener("error", (e) => {
+  if (typeof e.message === "string" && e.message.startsWith("ResizeObserver loop")) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  }
+});
+
 createRoot(document.getElementById("root")!).render(
   <ThemeProvider>
     <CountryProvider>
