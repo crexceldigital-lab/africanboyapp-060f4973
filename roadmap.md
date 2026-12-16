@@ -19,7 +19,7 @@
 - [ ] Send one test message to the user-approved +255627997928 after Meta approval. Both templates were still PENDING on 16 Dec 2026; no message sent, delivery unverified.
 # Instagram and Meta
 - [x] Product catalog feed for Instagram Shopping (119 active products, TZS prices, Tanzania stock); link shown in Admin → Instagram & Meta.
-- [x] Meta Pixel code with Admin Pixel ID field; reports page visits, product views, add to cart, checkout started and paid orders. Off until an ID is saved; off for Europe/UK/Canada visitors (no pop-up route, pending the owner's answer).
+- [x] Meta Pixel code with Admin Pixel ID field; reports page visits, product views, add to cart, checkout started and paid orders. Off until an ID is saved; off for Europe/UK/Canada visitors (owner chose no pop-up).
 - [x] Home "Follow @africanboy_brand" section showing Admin-chosen post links; Admin screen with ready DM reply texts.
 - [ ] Owner: add the feed link in Meta Commerce Manager and connect the catalog to the Instagram account (waits on Meta account access and shopping approval).
 - [ ] Save the real Pixel ID, publish, then confirm events arrive in Meta Events Manager (waits on Meta account connection / Pixel ID).
