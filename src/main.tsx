@@ -4,9 +4,11 @@ import "./index.css";
 import { CountryProvider } from "./context/CountryContext.tsx";
 import { ThemeProvider } from "./context/ThemeContext.tsx";
 import { initAnalytics } from "./lib/analytics";
+import { initMetaPixel } from "./lib/metaPixel";
 import { Toaster } from "sonner";
 
 initAnalytics();
+initMetaPixel();
 
 // Browsers fire this harmless notice when a layout change happens mid-resize; it is not a crash.
 window.addEventListener("error", (e) => {

@@ -25,6 +25,7 @@ import {
   updateOpenGraphMeta,
 } from '../lib/shareUtils';
 import { lockBodyScroll, unlockBodyScroll } from '../lib/scrollLock';
+import { trackViewItem } from '../lib/analytics';
 import { isFootwearCategory } from '../constants';
 
 interface ProductDetailModalProps {
@@ -97,6 +98,13 @@ export default function ProductDetailModal({
     setActiveImageIndex(0);
     setSizeError(false);
   }, [product]);
+
+  // Report one product view each time a different product is opened (catalog prices are in TZS)
+  useEffect(() => {
+    if (!product?.id) return;
+    const price = product.on_sale && Number(product.sale_price) > 0 ? Number(product.sale_price) : Number(product.price);
+    trackViewItem({ id: product.id, name: product.name, price, category: product.category, sku: product.sku }, 'TZS');
+  }, [product?.id]);
 
   // Lock body scroll while the modal is mounted (ref-counted, shared with lightbox)
   useEffect(() => {

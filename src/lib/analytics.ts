@@ -16,6 +16,8 @@ const GA_MEASUREMENT_ID = (
   'G-AFRICANBOY1'
 ) as string;
 
+import { pixelTrack } from './metaPixel';
+
 let initialized = false;
 const firedEventsCache = new Set<string>();
 
@@ -76,6 +78,7 @@ export function trackPageView(pagePath: string, pageTitle?: string) {
     page_location: typeof window !== 'undefined' ? window.location.href : undefined,
     ...getTrafficParams(),
   });
+  pixelTrack('PageView');
 }
 
 export type EcomItem = {
@@ -98,6 +101,16 @@ function toGaItems(items: EcomItem[]) {
     price: item.price,
     quantity: item.quantity ?? 1,
   }));
+}
+
+/** Product IDs match the IDs in the Meta product catalog feed. */
+function toPixelContents(items: EcomItem[]) {
+  return {
+    content_type: 'product',
+    content_ids: items.map((i) => i.id),
+    contents: items.map((i) => ({ id: i.id, quantity: i.quantity ?? 1, item_price: i.price })),
+    num_items: items.reduce((n, i) => n + (i.quantity ?? 1), 0),
+  };
 }
 
 export function trackViewItemList(listName: string, items: EcomItem[], currency: string) {
@@ -123,6 +136,7 @@ export function trackViewItem(item: EcomItem, currency: string) {
     value: item.price,
     items: toGaItems([item]),
   });
+  pixelTrack('ViewContent', { content_ids: [item.id], content_type: 'product', content_name: item.name, value: item.price, currency });
 }
 
 export function trackAddToCart(item: EcomItem, currency: string) {
@@ -132,6 +146,7 @@ export function trackAddToCart(item: EcomItem, currency: string) {
     value: item.price * (item.quantity ?? 1),
     items: toGaItems([item]),
   });
+  pixelTrack('AddToCart', { content_ids: [item.id], content_type: 'product', content_name: item.name, value: item.price * (item.quantity ?? 1), currency });
 }
 
 export function trackRemoveFromCart(item: EcomItem, currency: string) {
@@ -159,6 +174,7 @@ export function trackBeginCheckout(items: EcomItem[], value: number, currency: s
     value,
     items: toGaItems(items),
   });
+  pixelTrack('InitiateCheckout', { ...toPixelContents(items), value, currency });
 }
 
 export function trackAddShippingInfo(items: EcomItem[], value: number, currency: string, shippingTier: string) {
@@ -201,6 +217,8 @@ export function trackPurchase(
     },
     dedupeKey
   );
+  // Same ID on every report of this order, so Meta counts the purchase once.
+  pixelTrack('Purchase', { ...toPixelContents(items), value, currency }, dedupeKey);
 }
 
 /** Track POS In-Store sale completion separately from online e-commerce GA events */

@@ -17,3 +17,12 @@
 - [x] Connect WhatsApp Business and submit paid-order confirmation and status-update templates.
 - [ ] Enable automated order confirmation/status sending after Meta approves templates; require explicit customer opt-in, verified payment events, server-only credentials and duplicate protection. No automated customer sends are active yet.
 - [ ] Send one test message to the user-approved +255627997928 after Meta approval. Both templates were still PENDING on 16 Dec 2026; no message sent, delivery unverified.
+# Instagram and Meta
+- [x] Product catalog feed for Instagram Shopping (119 active products, TZS prices, Tanzania stock); link shown in Admin → Instagram & Meta.
+- [x] Meta Pixel code with Admin Pixel ID field; reports page visits, product views, add to cart, checkout started and paid orders. Off until an ID is saved; off for Europe/UK/Canada visitors (no pop-up route, pending the owner's answer).
+- [x] Home "Follow @africanboy_brand" section showing Admin-chosen post links; Admin screen with ready DM reply texts.
+- [ ] Owner: add the feed link in Meta Commerce Manager and connect the catalog to the Instagram account (waits on Meta account access and shopping approval).
+- [ ] Save the real Pixel ID, publish, then confirm events arrive in Meta Events Manager (waits on Meta account connection / Pixel ID).
+- [ ] Server-side purchase reporting to Meta (waits on the Meta ads account being connected to this project).
+- [ ] Privacy page that names Meta sharing; the footer "Privacy Policy" is plain text today (waits on the owner's policy details).
+- [ ] Admin → Instagram & Meta screen not yet checked while signed in as Admin.

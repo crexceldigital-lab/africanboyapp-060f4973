@@ -21,6 +21,7 @@ import spotlight9 from '@/assets/spotlight-9.png';
 import spotlight10 from '@/assets/spotlight-10.png';
 import { PRODUCT_PUBLIC_COLUMNS } from '@/lib/productColumns';
 import BlackFridayPromo from '@/components/BlackFridayPromo';
+import InstagramFeed from '@/components/InstagramFeed';
 
 const updatesImages = [spotlight1, spotlight2, spotlight3, spotlight4, spotlight5];
 const lifestyleImages = [spotlight7, spotlight8, spotlight9, spotlight10, spotlight6];
@@ -650,6 +651,8 @@ export default function Home({ onNavigate }: HomeProps) {
           </div>
         </motion.div>
       </section>
+
+      <InstagramFeed />
 
       {/* Website Footer */}
       <Footer onNavigate={onNavigate} />

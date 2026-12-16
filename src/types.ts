@@ -2,7 +2,7 @@ import { LucideIcon } from 'lucide-react';
 
 export type NavTab = 'home' | 'shop' | 'video' | 'vip' | 'fitme' | 'profile' | 'admin' | 'become-an-agent' | 'agent-dashboard' | 'wholesale-pricing';
 
-export type AdminTab = 'dashboard' | 'pos' | 'products' | 'orders' | 'international' | 'customers' | 'invoices' | 'attributes' | 'gallery' | 'reports' | 'staff' | 'fitme' | 'agents';
+export type AdminTab = 'dashboard' | 'pos' | 'products' | 'orders' | 'international' | 'customers' | 'invoices' | 'attributes' | 'gallery' | 'reports' | 'staff' | 'fitme' | 'agents' | 'meta';
 
 export interface FitMeCreditTransaction {
   id: string;

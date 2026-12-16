@@ -17,6 +17,7 @@ import FitMeCreditsManager from '../components/admin/FitMeCreditsManager';
 import StaffManager from '../components/admin/StaffManager';
 import InternationalOrdersManager from '../components/admin/InternationalOrdersManager';
 import AgentManager from '../components/admin/AgentManager';
+import MetaInstagramManager from '../components/admin/MetaInstagramManager';
 import POSScreen from '../components/pos/POSScreen';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -271,6 +272,7 @@ export default function Admin() {
     staff: 'Staff',
     fitme: 'Fit Me Credits',
     agents: 'Agents & Resellers',
+    meta: 'Instagram & Meta',
   };
 
   const adminStaffAssignment = {
@@ -299,7 +301,7 @@ export default function Admin() {
 
       {/* Main Navigation Pill Bar */}
       <div className="flex gap-2 overflow-x-auto no-scrollbar p-1.5 bg-card border border-foreground/5 rounded-full">
-        {(['dashboard', 'pos', 'products', 'orders', 'international', 'customers', 'invoices', 'attributes', 'gallery', 'reports', 'staff', 'fitme', 'agents'] as AdminTab[]).map(tab => (
+        {(['dashboard', 'pos', 'products', 'orders', 'international', 'customers', 'invoices', 'attributes', 'gallery', 'reports', 'staff', 'fitme', 'agents', 'meta'] as AdminTab[]).map(tab => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
@@ -457,6 +459,8 @@ export default function Admin() {
       {activeTab === 'fitme' && <FitMeCreditsManager />}
 
       {activeTab === 'agents' && <AgentManager />}
+
+      {activeTab === 'meta' && <MetaInstagramManager />}
     </div>
   );
 }
