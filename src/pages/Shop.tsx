@@ -38,12 +38,12 @@ export default function Shop() {
 
         // 2. Fetch matching store for visitor's country
         const countryCode = selectedCountry?.code || 'TZ';
-        const { data: store } = await fromAny('stores')
-          .select('id')
-          .eq('country_code', countryCode)
-          .maybeSingle();
+        // Store contact details are private; this lookup returns only the store id.
+        const { data: matchedStoreId } = await (supabase.rpc as any)('get_store_id_for_country', {
+          p_country_code: countryCode,
+        });
 
-        const storeId = store?.id || 1;
+        const storeId = Number(matchedStoreId) || 1;
 
         // 3. Fetch product_store_availability for store
         const { data: availData } = await fromAny('product_store_availability')

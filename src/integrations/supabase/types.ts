@@ -1973,6 +1973,10 @@ export type Database = {
         }[]
       }
       get_staff_store: { Args: { _user_id: string }; Returns: number }
+      get_store_id_for_country: {
+        Args: { p_country_code: string }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

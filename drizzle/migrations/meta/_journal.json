@@ -78,6 +78,13 @@
       "when": 1795771423911,
       "tag": "0010_restrict_agent_application_submissions",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797424989190,
+      "tag": "0011_restrict_store_contact_details",
+      "breakpoints": true
     }
   ]
 }
