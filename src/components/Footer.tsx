@@ -2,6 +2,7 @@ import React from 'react';
 import { NavTab } from '../types';
 import { Globe, ArrowRight, ShieldCheck, Mail, Phone, MapPin } from 'lucide-react';
 import { trackEvent } from '../lib/analytics';
+import { useSupportWhatsApp, formatSupportNumber } from '../lib/supportContact';
 
 interface FooterProps {
   onNavigate?: (tab: NavTab) => void;
@@ -9,6 +10,7 @@ interface FooterProps {
 }
 
 export default function Footer({ onNavigate, showAgentBanner = false }: FooterProps) {
+  const supportPhone = useSupportWhatsApp();
   const navigateTo = (tab: NavTab) => {
     if (tab === 'become-an-agent') {
       window.history.pushState({}, '', '/become-an-agent');
@@ -126,12 +128,14 @@ export default function Footer({ onNavigate, showAgentBanner = false }: FooterPr
                 <MapPin size={14} className="text-primary flex-shrink-0 mt-0.5" />
                 <span>Dar es Salaam, Tanzania (Global HQ)</span>
               </li>
+              {supportPhone && (
               <li className="flex items-center gap-2">
                 <Phone size={14} className="text-primary flex-shrink-0" />
-                <a href="tel:+255627997928" className="hover:text-primary transition-colors">
-                  +255 627 997 928
+                <a href={`tel:+${supportPhone}`} className="hover:text-primary transition-colors">
+                  {formatSupportNumber(supportPhone)}
                 </a>
               </li>
+              )}
               <li className="flex items-center gap-2">
                 <Mail size={14} className="text-primary flex-shrink-0" />
                 <a href="mailto:partners@africanboy.africa" className="hover:text-primary transition-colors">

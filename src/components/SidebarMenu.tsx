@@ -313,13 +313,15 @@ export default function SidebarMenu({ isOpen, onClose, activeTab, setActiveTab }
                           <InstagramIcon size={16} />
                           <span>Instagram</span>
                         </a>
+                        {supportWa && (
                         <a
-                          href="tel:+255627997928"
+                          href={`tel:+${supportWa}`}
                           className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm text-foreground/60 hover:text-primary hover:bg-primary/10 transition-colors"
                         >
                           <Phone size={16} />
                           <span>Call Us</span>
                         </a>
+                        )}
                       </div>
                     </motion.div>
                   )}
