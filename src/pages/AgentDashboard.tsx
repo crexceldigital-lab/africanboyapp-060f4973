@@ -25,12 +25,14 @@ import type {
 import { generateInvoicePdf, type InvoicePdfData } from '@/lib/invoicePdf';
 import Login from './Login';
 import { PRODUCT_PUBLIC_COLUMNS } from '@/lib/productColumns';
+import { useSupportWhatsApp, supportWhatsAppUrl, formatSupportNumber } from '@/lib/supportContact';
 
 export default function AgentDashboard() {
   const { user } = useCountry();
   const [activeSection, setActiveSection] = useState<'overview' | 'catalogue' | 'pricelist' | 'replenishment' | 'assets' | 'performance' | 'profile' | 'support'>('overview');
   const [agentProfile, setAgentProfile] = useState<AgentProfile | null>(null);
   const [wholesaleSettings, setWholesaleSettings] = useState<WholesaleProgramSettings | null>(null);
+  const supportWa = useSupportWhatsApp();
   const [loading, setLoading] = useState(true);
   const [downloadingAgreement, setDownloadingAgreement] = useState(false);
   const [orders, setOrders] = useState<AgentReplenishmentOrder[]>([]);
@@ -1460,7 +1462,7 @@ export default function AgentDashboard() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 text-left">
               <a
-                href="https://wa.me/255627997928?text=Hello%20African%20Boy%20Agent%20Support"
+                href={supportWa ? supportWhatsAppUrl(supportWa, 'Hello African Boy Agent Support') : undefined}
                 target="_blank"
                 rel="noreferrer"
                 className="p-5 rounded-2xl bg-zinc-900 border border-white/10 hover:border-green-500/50 flex items-center gap-4 transition-colors group"
@@ -1472,7 +1474,7 @@ export default function AgentDashboard() {
                   <p className="text-xs font-black uppercase text-white group-hover:text-green-400 transition-colors">
                     Agent VIP WhatsApp
                   </p>
-                  <p className="text-[11px] text-white/50">+255 627 997 928</p>
+                  <p className="text-[11px] text-white/50">{supportWa ? formatSupportNumber(supportWa) : 'Loading…'}</p>
                 </div>
               </a>
 

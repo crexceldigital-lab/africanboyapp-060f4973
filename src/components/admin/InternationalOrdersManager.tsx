@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Globe, Loader2, X, Save } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { SUPPORT_WHATSAPP_KEY, resetSupportWhatsAppCache } from '@/lib/supportContact';
 import { formatMoney, formatTsh, INTL_LOCATIONS, INTL_STATUSES, IntlRequest, intlTable, statusLabel } from '@/lib/internationalOrders';
 
 export default function InternationalOrdersManager({ canEditSettings = true }: { canEditSettings?: boolean }) {
@@ -9,6 +10,7 @@ export default function InternationalOrdersManager({ canEditSettings = true }: {
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<IntlRequest | null>(null);
   const [wa, setWa] = useState('');
+  const [supportWa, setSupportWa] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
 
   const load = async () => {
@@ -22,6 +24,7 @@ export default function InternationalOrdersManager({ canEditSettings = true }: {
   useEffect(() => {
     load();
     if (canEditSettings) (supabase as any).from('app_settings').select('value').eq('key', 'intl_whatsapp_number').maybeSingle().then(({ data }: any) => setWa(data?.value || ''));
+    if (canEditSettings) (supabase as any).from('app_settings').select('value').eq('key', SUPPORT_WHATSAPP_KEY).maybeSingle().then(({ data }: any) => setSupportWa(data?.value || ''));
   }, []);
 
   const saveWa = async () => {
@@ -29,6 +32,13 @@ export default function InternationalOrdersManager({ canEditSettings = true }: {
     if (digits && (digits.length < 8 || digits.length > 15)) { toast.error('Enter the full international number, e.g. +234 803 123 4567'); return; }
     const { error } = await (supabase as any).from('app_settings').upsert({ key: 'intl_whatsapp_number', value: digits ? `+${digits}` : '', is_public: true, updated_at: new Date().toISOString() });
     if (error) toast.error(error.message); else { setWa(digits ? `+${digits}` : ''); toast.success('WhatsApp number saved'); }
+  };
+
+  const saveSupportWa = async () => {
+    const digits = supportWa.replace(/\D/g, '');
+    if (digits.length < 8 || digits.length > 15) { toast.error('Enter the full international number, e.g. +255 708 787 333'); return; }
+    const { error } = await (supabase as any).from('app_settings').upsert({ key: SUPPORT_WHATSAPP_KEY, value: `+${digits}`, is_public: true, updated_at: new Date().toISOString() });
+    if (error) toast.error(error.message); else { setSupportWa(`+${digits}`); resetSupportWhatsAppCache(); toast.success('Support WhatsApp number saved'); }
   };
 
   const shown = statusFilter === 'ALL' ? rows : rows.filter(r => r.status === statusFilter);
@@ -42,6 +52,15 @@ export default function InternationalOrdersManager({ canEditSettings = true }: {
           <input value={wa} onChange={e => setWa(e.target.value)} placeholder="+234..." className="mt-1 w-full bg-background border border-foreground/10 rounded-xl px-4 py-2.5 text-sm" />
         </div>
         <button onClick={saveWa} className="px-5 py-2.5 bg-primary text-primary-foreground rounded-xl text-xs font-black tracking-widest">SAVE</button>
+      </div>
+      )}
+      {canEditSettings && (
+      <div className="bg-card border border-foreground/5 rounded-2xl p-5 flex flex-col sm:flex-row gap-3 sm:items-end">
+        <div className="flex-1">
+          <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Customer support WhatsApp (shown in menu and agent support)</label>
+          <input value={supportWa} onChange={e => setSupportWa(e.target.value)} placeholder="+255..." className="mt-1 w-full bg-background border border-foreground/10 rounded-xl px-4 py-2.5 text-sm" />
+        </div>
+        <button onClick={saveSupportWa} className="px-5 py-2.5 bg-primary text-primary-foreground rounded-xl text-xs font-black tracking-widest">SAVE</button>
       </div>
       )}
 

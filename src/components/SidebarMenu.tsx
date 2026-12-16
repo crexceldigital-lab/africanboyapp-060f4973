@@ -12,6 +12,7 @@ import { useCountry } from '../context/CountryContext';
 import { useTheme } from '../context/ThemeContext';
 import { Switch } from './ui/switch';
 import { trackEvent } from '../lib/analytics';
+import { useSupportWhatsApp, supportWhatsAppUrl } from '../lib/supportContact';
 
 interface SidebarMenuProps {
   isOpen: boolean;
@@ -68,6 +69,7 @@ const InstagramIcon = ({ size = 18 }: { size?: number }) => (
 );
 
 export default function SidebarMenu({ isOpen, onClose, activeTab, setActiveTab }: SidebarMenuProps) {
+  const supportWa = useSupportWhatsApp();
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   const { cartCount } = useCart();
@@ -279,8 +281,9 @@ export default function SidebarMenu({ isOpen, onClose, activeTab, setActiveTab }
                       className="overflow-hidden"
                     >
                       <div className="pl-12 pr-3 space-y-1 pb-2">
+                        {supportWa && (
                         <a
-                          href="https://wa.me/255627997928"
+                          href={supportWhatsAppUrl(supportWa)}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={() => trackEvent('social_click', { platform: 'whatsapp' })}
@@ -289,6 +292,7 @@ export default function SidebarMenu({ isOpen, onClose, activeTab, setActiveTab }
                           <WhatsAppIcon size={16} />
                           <span>WhatsApp</span>
                         </a>
+                        )}
                         <a
                           href="https://www.facebook.com/africanboyJUX"
                           target="_blank"
@@ -387,7 +391,7 @@ export default function SidebarMenu({ isOpen, onClose, activeTab, setActiveTab }
                 {[
                   { Icon: InstagramIcon, platform: 'instagram', href: 'https://www.instagram.com/africanboy_brand/' },
                   { Icon: FacebookIcon, platform: 'facebook', href: 'https://www.facebook.com/africanboyJUX' },
-                  { Icon: WhatsAppIcon, platform: 'whatsapp', href: 'https://wa.me/255627997928' },
+                  ...(supportWa ? [{ Icon: WhatsAppIcon, platform: 'whatsapp', href: supportWhatsAppUrl(supportWa) }] : []),
                 ].map(({ Icon, href, platform }, i) => (
                   <a
                     key={i}
