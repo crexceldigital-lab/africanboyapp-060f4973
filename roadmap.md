@@ -16,4 +16,4 @@
 - [x] Use the same number for Call Us and footer; check both in preview.
 - [x] Connect WhatsApp Business and submit paid-order confirmation and status-update templates.
 - [ ] Enable automated order confirmation/status sending after Meta approves templates; require explicit customer opt-in, verified payment events, server-only credentials and duplicate protection. No automated customer sends are active yet.
-- [ ] Send one test message after template approval and the user supplies its recipient; delivery is not verified.
+- [ ] Send one test message to the user-approved +255627997928 after Meta approval. Both templates were still PENDING on 16 Dec 2026; no message sent, delivery unverified.
