@@ -1,4 +1,11 @@
 # Monitoring findings
+# Inventory correction
+- [x] Zero Nigeria stock without moving units into Tanzania.
+- [x] Show assigned-store stock in New Sale and validate combined cart quantities (Admin preview: Khaki shorts 4, not 29).
+- [x] Deduct tracked sizes on sales and restore only deducted sizes on voids; live arithmetic and authenticated gateway validation checked without creating sales.
+- [x] Verify preview and regression tests (161 tests pass; clean build; review findings corrected).
+- [ ] Owner: physically count previously mismatched sizes; no counts will be invented.
+
 - [x] Fix remaining preview errors and confirm the site opens (build OK; no browser errors; 35 targeted checks passed).
 - [ ] Verify and fix relative product images in Fit Me.
 - [x] Verify proposals table exists (already repaired; two saved offers).

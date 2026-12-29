@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Product, ProductColor } from '@/types';
 import { X, Check, ShoppingBag } from 'lucide-react';
 import { useCountry } from '@/context/CountryContext';
 import { isFootwearCategory } from '@/constants';
+import { posSizeStock } from '@/lib/posStock';
 
 interface VariantSelectorModalProps {
   product: Product | null;
@@ -19,14 +20,19 @@ export default function VariantSelectorModal({
 }: VariantSelectorModalProps) {
   const { formatPrice } = useCountry();
 
+  const [selectedSize, setSelectedSize] = useState('');
+  const [selectedColor, setSelectedColor] = useState('');
+  useEffect(() => {
+    setSelectedSize(product?.sizes?.find(size => posSizeStock(product, size) !== 0) ?? '');
+    setSelectedColor(product?.colors?.[0]?.name ?? '');
+  }, [product, isOpen]);
+
   if (!isOpen || !product) return null;
 
   const isFootwear = isFootwearCategory(product.category, product.subcategory);
   const hasSizes = product.sizes && product.sizes.length > 0;
   const hasColors = product.colors && product.colors.length > 0;
 
-  const [selectedSize, setSelectedSize] = useState<string>(hasSizes ? product.sizes[0] : '');
-  const [selectedColor, setSelectedColor] = useState<string>(hasColors ? product.colors[0]?.name : '');
 
   const handleConfirm = () => {
     onAddToCart(product, selectedSize, selectedColor);
@@ -68,8 +74,8 @@ export default function VariantSelectorModal({
             </label>
             <div className="flex flex-wrap gap-2">
               {product.sizes.map((size) => {
-                const sizeStock = product.stock ? (product.stock[size] ?? (product.stock_quantity > 0 ? 1 : 0)) : (product.stock_quantity > 0 ? 1 : 0);
-                const isOutOfStock = sizeStock <= 0;
+                const sizeStock = posSizeStock(product, size);
+                const isOutOfStock = sizeStock === 0 || product.stock_quantity <= 0;
                 return (
                   <button
                     key={size}
@@ -132,6 +138,7 @@ export default function VariantSelectorModal({
           </button>
           <button
             onClick={handleConfirm}
+            disabled={product.stock_quantity <= 0 || (hasSizes && (!selectedSize || posSizeStock(product, selectedSize) === 0))}
             className="flex-[2] py-3.5 bg-primary text-primary-foreground font-black text-xs uppercase tracking-widest rounded-2xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-lg"
           >
             <ShoppingBag size={16} /> Add to POS Cart

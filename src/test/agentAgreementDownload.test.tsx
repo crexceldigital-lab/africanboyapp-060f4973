@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 const mocks = vi.hoisted(() => ({ download: vi.fn(), error: vi.fn(), user: { id: 'test-agent', email: 'agent@example.org' } }));
 vi.mock('@/context/CountryContext', () => ({ useCountry: () => ({ user: mocks.user }) }));
 vi.mock('sonner', () => ({ toast: { error: mocks.error } }));
+vi.mock('@/lib/supportContact', () => ({ useSupportWhatsApp: () => null, supportWhatsAppUrl: () => '', formatSupportNumber: () => '' }));
 vi.mock('@/services/agentService', () => ({ agentService: {
   getAgentProfile: async () => ({ id: 'agent', full_name: 'Partner', business_name: 'Partner Shop', agent_code: 'AB-TEST', status: 'active', business_model: 'Wholesale Reseller', approved_categories: [], agreement_reference: null }),
   getAgentReplenishmentOrders: async () => [], getAllShippingQuotes: async () => [], getAgentProducts: () => [],

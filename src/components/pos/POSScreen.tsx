@@ -40,6 +40,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PRODUCT_PUBLIC_COLUMNS } from '@/lib/productColumns';
+import { withStoreStock, canAddPosQuantity } from '@/lib/posStock';
 
 export function posEffectivePrice(p: Product): number {
   return p.on_sale && Number(p.sale_price) > 0 ? Number(p.sale_price) : Number(p.price);
@@ -124,11 +125,17 @@ export default function POSScreen({ staffAssignment }: POSScreenProps) {
         .eq('status', 'active')
         .order('name', { ascending: true });
 
-      if (!error && data) {
-        setProducts(castProducts(data));
-      }
+      if (error) throw error;
+      const { data: stock, error: stockError } = await supabase
+        .from('product_store_availability')
+        .select('product_id, stock_quantity, variant_stock')
+        .eq('store_id', storeId);
+      if (stockError) throw stockError;
+      setProducts(castProducts(data ?? []).map(product => withStoreStock(product, stock?.find(row => row.product_id === product.id))));
     } catch (err) {
       console.error('POS product fetch error:', err);
+      setProducts([]);
+      toast.error('Unable to load this store’s stock. Please refresh before making a sale.');
     } finally {
       setLoadingProducts(false);
     }
@@ -228,6 +235,10 @@ export default function POSScreen({ staffAssignment }: POSScreenProps) {
   };
 
   const executeAddToCart = (product: Product, size?: string, color?: string) => {
+    if (!canAddPosQuantity(product, cart, size)) {
+      toast.error('Not enough stock for this product or size at this store.');
+      return;
+    }
     const itemKey = `${product.id}-${size || ''}-${color || ''}`;
     const existingIndex = cart.findIndex(
       (i) => `${i.id}-${i.selectedSize || ''}-${i.selectedColor || ''}` === itemKey
@@ -262,8 +273,9 @@ export default function POSScreen({ staffAssignment }: POSScreenProps) {
           const itemKey = `${item.id}-${item.selectedSize || ''}-${item.selectedColor || ''}`;
           if (itemKey === key) {
             const newQty = item.quantity + delta;
-            if (newQty > item.stock_quantity) {
-              toast.error(`Only ${item.stock_quantity} units available.`);
+            const product = products.find(product => product.id === item.id) ?? item;
+            if (delta > 0 && !canAddPosQuantity(product, prev, item.selectedSize, delta)) {
+              toast.error('Not enough stock for this product or size at this store.');
               return item;
             }
             return newQty > 0 ? { ...item, quantity: newQty } : null;

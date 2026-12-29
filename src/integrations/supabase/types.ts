@@ -1871,6 +1871,10 @@ export type Database = {
           product_id: string
         }[]
       }
+      apply_inventory_size_delta: {
+        Args: { p_delta: number; p_size: string; p_stock: Json }
+        Returns: Json
+      }
       confirm_order_payment: {
         Args: {
           p_amount?: number
