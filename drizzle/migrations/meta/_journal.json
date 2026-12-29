@@ -99,6 +99,13 @@
       "when": 1798544114019,
       "tag": "0013_preserve_secure_pos_gateway_size_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798544940309,
+      "tag": "0014_allow_store_manager_inventory_edits",
+      "breakpoints": true
     }
   ]
 }
